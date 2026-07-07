@@ -1,0 +1,40 @@
+<div class="w-72 h-screen py-6 bg-gray-50 border-r border-stone-300 flex flex-col justify-start items-start fixed left-0 top-0">
+
+  <!-- Header -->
+  <div class="self-stretch pb-10 flex flex-col justify-start items-start">
+    <div class="self-stretch px-6 flex flex-col justify-start items-start">
+      <div class="self-stretch text-neutral-600 text-lg font-semibold font-['Poppins'] leading-6">
+        Eco-Stock
+      </div>
+      <div class="self-stretch opacity-70 text-neutral-700 text-sm font-normal font-['Poppins'] leading-5">
+        Admin Dashboard
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="self-stretch flex-1 flex flex-col justify-start items-start gap-1" role="navigation" aria-label="Navigation principale">
+    <a *ngFor="let item of navItems"
+       [routerLink]="item.route"
+       routerLinkActive="bg-emerald-100 text-slate-600"
+       [routerLinkActiveOptions]="{ exact: false }"
+       class="self-stretch px-4 py-3 flex justify-start items-center gap-4 text-neutral-700 hover:bg-gray-100 transition-colors"
+    >
+      <div class="size-4 bg-neutral-700 shrink-0"></div>
+      <div class="text-sm font-normal font-['Poppins'] leading-5">
+        {{ item.label }}
+      </div>
+    </a>
+  </nav>
+
+  <!-- Logout -->
+  <div class="self-stretch px-4 flex flex-col justify-start items-start">
+    <button
+      (click)="logout()"
+      class="self-stretch px-4 py-3 flex justify-start items-center gap-4 text-neutral-700 hover:bg-red-50 hover:text-red-600 transition-colors"
+    >
+      <svg lucideLogOut></svg>
+      <div class="text-sm font-normal font-['Inter'] leading-5">Logout</div>
+    </button>
+  </div>
+</div>

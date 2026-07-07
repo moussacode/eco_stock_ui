@@ -1,3 +1,34 @@
 /* You can add global styles to this file, and also import other style files */
 
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
 @import 'tailwindcss';
+
+@theme {
+  /* Couleurs principales */
+  --color-primary: #43664D;
+  --color-secondary: #4B5563;
+  --color-accent: #16A34A;
+
+  /* Couleurs de fond */
+  --color-background: #FFFFFF;
+  --color-surface: #F9FAFB;
+
+  /* Couleurs texte */
+  --color-text: #111827;
+  --color-text-light: #6B7280;
+
+  /* Couleurs état */
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+
+  /* Bordures */
+  --color-border: #D1D5DB;
+}
+
+
+
+body {
+  font-family: 'Poppins', sans-serif;
+}
