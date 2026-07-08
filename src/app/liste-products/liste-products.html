@@ -1,1 +1,202 @@
-<p>liste-products works!</p>
+<div class="min-h-screen bg-gray-50 p-6 space-y-10">
+
+  <!-- Header -->
+  <div class="flex items-end justify-between">
+
+    <div class="space-y-2">
+
+      <div class="flex items-center gap-2 text-sm font-light text-gray-500">
+        <span>inventaire/liste des Produits</span>
+      </div>
+
+      <h1 class="text-3xl font-semibold text-gray-900 font-[Poppins]">
+        Gestion du Stock
+      </h1>
+
+      <p class="text-sm text-gray-600">
+        Supervisez et mettez à jour votre inventaire de produits durables.
+      </p>
+
+    </div>
+
+
+    <button
+      class="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 cursor-pointer text-white hover:bg-green-800 transition"
+    >
+      <span class="text-xl">+</span>
+      Ajouter un produit
+    </button>
+
+  </div>
+
+
+
+  <!-- Table -->
+  <div
+    class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm"
+  >
+
+    <table class="w-full">
+
+      <thead class="border-b border-gray-200 bg-white">
+
+        <tr class="text-left text-sm font-bold uppercase text-gray-600">
+
+          <th class="px-6 py-5">
+            Nom du produit
+          </th>
+
+          <th class="px-6 py-5">
+            Quantité
+          </th>
+
+          <th class="px-6 py-5">
+            Date d'expiration
+          </th>
+
+          <th class="px-6 py-5">
+            Statut
+          </th>
+
+          <th class="px-6 py-5">
+            Entrepôt
+          </th>
+
+          <th class="px-6 py-5 text-right">
+            Actions
+          </th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+
+        @for(product of products(); track product.id) {
+
+          <tr class="border-b border-gray-100 hover:bg-gray-50">
+
+            <td class="px-6 py-6 text-sm font-medium text-gray-900">
+              {{ product.name }}
+            </td>
+
+
+            <td class="px-6 py-6 text-sm text-gray-700">
+              {{ product.quantity }} unités
+            </td>
+
+
+            <td class="px-6 py-6 text-sm text-gray-700">
+              {{ product.expiration_date }}
+            </td>
+
+
+            <td class="px-6 py-6">
+
+              <span
+                class="rounded-full bg-green-200 px-3 py-1 text-xs font-medium text-green-900"
+              >
+                {{ product.status }}
+              </span>
+
+            </td>
+
+
+            <td class="px-6 py-6 text-sm text-gray-700">
+              {{ product.warehouse }}
+            </td>
+
+
+            <td class="px-6 py-6">
+
+              <div class="flex justify-end gap-2">
+
+                <button
+                  class="rounded-lg p-2 cursor-pointer hover:bg-gray-100"
+                  title="Voir"
+                >
+                  <svg lucideEye></svg>
+                </button>
+
+
+                <button
+                  class="rounded-lg p-2 cursor-pointer hover:bg-gray-100"
+                  title="Modifier"
+                >
+                   <svg lucidePencil></svg>
+                </button>
+
+
+                <button
+                  class="rounded-lg p-2 cursor-pointer hover:bg-gray-100"
+                  title="Supprimer"
+                >
+                  <svg lucideTrash></svg>
+                </button>
+
+              </div>
+
+            </td>
+
+
+          </tr>
+
+        }
+
+
+      </tbody>
+
+
+    </table>
+
+
+
+    <!-- Pagination -->
+
+    <div
+      class="flex items-center justify-between border-t border-gray-200 px-6 py-4"
+    >
+
+      <p class="text-xs text-gray-600">
+        Affichage de 1-5 sur 1,284 produits
+      </p>
+
+
+      <div class="flex gap-2">
+
+        <button
+          class="rounded-lg border px-3 py-1 text-gray-500"
+        >
+          ‹
+        </button>
+
+
+        @for(page of pages; track page) {
+
+          <button
+            class="rounded-lg border px-3 py-1"
+            [class.bg-neutral-700]="page === 1"
+            [class.text-white]="page === 1"
+          >
+            {{ page }}
+          </button>
+
+        }
+
+
+        <button
+          class="rounded-lg border px-3 py-1"
+        >
+          ›
+        </button>
+
+      </div>
+
+    </div>
+
+
+  </div>
+
+</div>

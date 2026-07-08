@@ -2,12 +2,12 @@ import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/auth/auth.service';
-import { LucideLogOut } from '@lucide/angular';
+import { LucideLogOut,LucideLayoutDashboard,LucideWarehouse,LucidePackage } from '@lucide/angular';
 
 interface NavItem {
   label: string;
   route: string;
-  icon: string; // path SVG ou nom d'icône
+  icon: any; 
 }
 
 @Component({
@@ -22,9 +22,9 @@ export class SidebarComponent {
   private router = inject(Router);
 
   navItems: NavItem[] = [
-    { label: 'Dashboard', route: '/dashboard', icon: 'layout-dashboard' },
-    { label: 'Entrepôts', route: '/warehouses', icon: 'building-warehouse' },
-    { label: 'Produits', route: '/products', icon: 'package' },
+    { label: 'Dashboard', route: '/dashboard', icon: LucideLayoutDashboard },
+    { label: 'Entrepôts', route: '/warehouses', icon: LucideWarehouse },
+    { label: 'Produits', route: '/products', icon: LucidePackage },
   ];
 
   logout(): void {
