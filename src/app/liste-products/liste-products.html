@@ -22,6 +22,7 @@
 
     <button
       class="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 cursor-pointer text-white hover:bg-green-800 transition"
+      [routerLink]="['/products/create']"
     >
       <span class="text-xl">+</span>
       Ajouter un produit
@@ -74,7 +75,7 @@
       <tbody>
 
 
-        @for(product of products(); track product.id) {
+        @for(product of pagination.paginatedItems(); track product.id) {
 
           <tr class="border-b border-gray-100 hover:bg-gray-50">
 
@@ -105,7 +106,7 @@
 
 
             <td class="px-6 py-6 text-sm text-gray-700">
-              {{ product.warehouse }}
+              {{ product.warehouse.name }}
             </td>
 
 
@@ -116,24 +117,27 @@
                 <button
                   class="rounded-lg p-2 cursor-pointer hover:bg-gray-100"
                   title="Voir"
+                  [routerLink]="['/products', product.id]"
                 >
-                  <svg lucideEye></svg>
+                  <svg lucideEye class="w-4 h-4"></svg>
                 </button>
 
 
                 <button
                   class="rounded-lg p-2 cursor-pointer hover:bg-gray-100"
                   title="Modifier"
+                  [routerLink]="['/products', product.id, 'edit']"
                 >
-                   <svg lucidePencil></svg>
+                   <svg lucidePencil class="w-4 h-4"></svg>
                 </button>
 
-
                 <button
-                  class="rounded-lg p-2 cursor-pointer hover:bg-gray-100"
+                (click)="askDelete(product)"
+                
+                  class="rounded-lg p-2 cursor-pointer  hover:text-red-600"
                   title="Supprimer"
                 >
-                  <svg lucideTrash></svg>
+                  <svg lucideTrash class="w-4 h-4"></svg>
                 </button>
 
               </div>
@@ -155,48 +159,90 @@
 
     <!-- Pagination -->
 
-    <div
-      class="flex items-center justify-between border-t border-gray-200 px-6 py-4"
+   <div
+  class="flex items-center justify-between border-t border-gray-200 px-6 py-4"
+>
+
+  <p class="text-xs text-gray-600">
+    Affichage de {{ pagination.displayRangeStart() }}-{{ pagination.displayRangeEnd() }} sur {{ pagination.totalItems() }} produits
+  </p>
+
+
+  <div class="flex gap-2">
+
+    <button
+      (click)="pagination.previousPage()"
+      [disabled]="pagination.currentPage() === 1"
+      class="rounded-lg border px-3 py-1 text-gray-500 disabled:opacity-40 disabled:cursor-not-allowed"
     >
-
-      <p class="text-xs text-gray-600">
-        Affichage de 1-5 sur 1,284 produits
-      </p>
+      ‹
+    </button>
 
 
-      <div class="flex gap-2">
+    @for(page of pagination.pages(); track page) {
 
-        <button
-          class="rounded-lg border px-3 py-1 text-gray-500"
-        >
-          ‹
-        </button>
+      <button
+        (click)="pagination.goToPage(page)"
+        class="rounded-lg border px-3 py-1 cursor-pointer"
+        [class.bg-neutral-700]="page === pagination.currentPage()"
+        [class.text-white]="page === pagination.currentPage()"
+      >
+        {{ page }}
+      </button>
 
-
-        @for(page of pages; track page) {
-
-          <button
-            class="rounded-lg border px-3 py-1"
-            [class.bg-neutral-700]="page === 1"
-            [class.text-white]="page === 1"
-          >
-            {{ page }}
-          </button>
-
-        }
+    }
 
 
-        <button
-          class="rounded-lg border px-3 py-1"
-        >
-          ›
-        </button>
+    <button
+      (click)="pagination.nextPage()"
+      [disabled]="pagination.currentPage() === pagination.totalPages()"
+      class="rounded-lg border px-3 py-1 disabled:opacity-40 disabled:cursor-not-allowed"
+    >
+      ›
+    </button>
 
-      </div>
+  </div>
 
-    </div>
+</div>
 
 
   </div>
+
+   <!-- Modale de confirmation de suppression -->
+  @if (productToDelete(); as product) {
+    <div class="fixed inset-0 bg-black/45 flex items-center justify-center z-50">
+      <div class="w-96 bg-white rounded-xl p-6 space-y-4">
+        <h3 class="text-lg font-semibold text-gray-900">
+          Supprimer {{ product.name }} ?
+        </h3>
+        <p class="text-sm text-gray-600">
+          Cette action est irréversible. Tous les produits liés à ce produit pourraient être affectés.
+        </p>
+
+        @if (deleteError()) {
+          <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">
+            {{ deleteError() }}
+          </div>
+        }
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button
+            (click)="cancelDelete()"
+            [disabled]="deleting()"
+            class="px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"
+          >
+            Annuler
+          </button>
+          <button
+            (click)="confirmDelete()"
+            [disabled]="deleting()"
+            class="px-4 py-2 rounded-lg text-sm text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
+          >
+            {{ deleting() ? 'Suppression...' : 'Supprimer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 
 </div>

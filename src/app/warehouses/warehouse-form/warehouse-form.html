@@ -1,0 +1,81 @@
+<div class="min-h-screen bg-gray-50 p-6 space-y-8">
+
+  <div class="space-y-2">
+    <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+      <span>Inventaire</span>
+      <span>•</span>
+      <span>{{ isEditMode ? 'Modification entrepôt' : 'Ajout entrepôt' }}</span>
+    </div>
+    <h1 class="text-3xl font-semibold text-gray-900">
+      {{ isEditMode ? 'Modifier l\'entrepôt' : 'Nouvel entrepôt' }}
+    </h1>
+  </div>
+
+  @if (loadError()) {
+    <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+      {{ loadError() }}
+    </div>
+  }
+
+  <form [formGroup]="warehouseForm" (ngSubmit)="submit()" class="bg-white rounded-xl border border-gray-200 shadow-sm p-8 space-y-6 max-w-xl">
+
+    <div class="space-y-2">
+      <label class="text-xs font-medium text-slate-700">Nom de l'entrepôt</label>
+      <input
+        type="text"
+        formControlName="name"
+        placeholder="Ex: Entrepôt Dakar Centre"
+        class="w-full px-4 py-3 bg-slate-50 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-primary"
+      />
+      @if (warehouseForm.get('name')?.invalid && warehouseForm.get('name')?.touched) {
+        <p class="text-xs text-red-600">Le nom est requis.</p>
+      }
+    </div>
+
+    <div class="space-y-2">
+      <label class="text-xs font-medium text-slate-700">Localisation</label>
+      <input
+        type="text"
+        formControlName="location"
+        placeholder="Ex: Dakar, Plateau"
+        class="w-full px-4 py-3 bg-slate-50 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-primary"
+      />
+      @if (warehouseForm.get('location')?.invalid && warehouseForm.get('location')?.touched) {
+        <p class="text-xs text-red-600">La localisation est requise.</p>
+      }
+    </div>
+
+    <div class="space-y-2">
+      <label class="text-xs font-medium text-slate-700">Capacité</label>
+      <input
+        type="number"
+        formControlName="capacity"
+        placeholder="500"
+        class="w-full px-4 py-3 bg-slate-50 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-primary"
+      />
+      @if (warehouseForm.get('capacity')?.invalid && warehouseForm.get('capacity')?.touched) {
+        <p class="text-xs text-red-600">La capacité doit être un nombre supérieur à 0.</p>
+      }
+    </div>
+
+    @if (submitError()) {
+      <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+        {{ submitError() }}
+      </div>
+    }
+
+    <div class="flex justify-end gap-4 pt-2">
+      <button type="button" routerLink="/warehouses" class="px-6 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-100">
+        Annuler
+      </button>
+      <button
+        type="submit"
+        [disabled]="warehouseForm.invalid || loading()"
+        class="px-8 py-3 rounded-xl bg-primary text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
+      >
+        {{ loading() ? 'Enregistrement...' : (isEditMode ? 'Modifier l\'entrepôt' : 'Créer l\'entrepôt') }}
+      </button>
+    </div>
+
+  </form>
+</div>

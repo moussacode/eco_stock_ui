@@ -11,40 +11,44 @@
       </div>
 
       <!-- Formulaire -->
-      <form class="space-y-6">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
         <div>
-          <label
-            for="username"
-            class="mb-2 block text-sm font-light text-black"
-          >
+          <label for="username" class="mb-2 block text-sm font-light text-black">
             Nom d'utilisateur
           </label>
           <input
             id="username"
             type="text"
+            formControlName="username"
             class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-neutral-600"
           />
         </div>
 
         <div>
-          <label
-            for="password"
-            class="mb-2 block text-sm font-light text-black"
-          >
+          <label for="password" class="mb-2 block text-sm font-light text-black">
             Mot de passe
           </label>
           <input
             id="password"
             type="password"
+            formControlName="password"
             class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none transition focus:border-neutral-600"
           />
         </div>
 
+        <!-- Message d'erreur -->
+        @if (errorMessage()) {
+          <div class="rounded-md bg-red-50 px-4 py-3 text-sm text-red-600">
+            {{ errorMessage() }}
+          </div>
+        }
+
         <button
           type="submit"
-          class="w-full cursor-pointer rounded-md bg-primary  py-3 font-medium uppercase tracking-wide text-white transition hover:bg-neutral-800"
+          [disabled]="loading()"
+          class="w-full cursor-pointer rounded-md bg-primary py-3 font-medium uppercase tracking-wide text-white transition hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Me connecter
+          {{ loading() ? 'Connexion...' : 'Me connecter' }}
         </button>
       </form>
     </div>
@@ -53,7 +57,7 @@
   <!-- Image -->
   <div class="hidden lg:block lg:w-1/2">
     <img
-       src="/assets/login.jpg"
+      src="/assets/login.jpg"
       alt="Illustration"
       class="h-full w-full rounded-l-[45px] object-cover"
     />

@@ -1,3 +1,5 @@
+import { Warehouse } from "./warehouse.model";
+
 export type ProductStatus = 'available' | 'reserved' | 'expired';
 
 export interface Product {
@@ -6,13 +8,13 @@ export interface Product {
   quantity: number;
   expiration_date: string;
   status: ProductStatus;
-  warehouse: number; // FK id
+  warehouse: Warehouse; // FK id
 }
 
+// core/models/product.model.ts
 export interface MoveResponse {
   message: string;
-  product: string;
-  new_warehouse: string;
+  product: Product; // ← objet complet sérialisé, plus des strings séparées
 }
 
 export interface MoveErrorResponse {

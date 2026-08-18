@@ -1,22 +1,41 @@
-// warehouse.service.ts — SEULEMENT les appels (simulés pour l'instant), aucun state
-import { Injectable } from '@angular/core';
-import { of, delay, throwError } from 'rxjs';
+// warehouse.service.ts — appels HTTP réels vers le backend Django
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { Warehouse } from '../models/warehouse.model';
-import { MOCK_WAREHOUSES } from '../mock/mock-warehouses';
+import { environment } from '../../environments/environment';
+
+export interface AuditResponse {
+  warehouse: string;
+  location: string;
+  total_products: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class WarehouseService {
-  //SIMULATION 
+  private http = inject(HttpClient);
+  private apiUrl = `${environment.apiUrl}/warehouses`;
 
   getAll() {
-    return of(MOCK_WAREHOUSES).pipe(delay(400));
+    return this.http.get<Warehouse[]>(`${this.apiUrl}/`);
   }
 
   getById(id: number) {
-    const warehouse = MOCK_WAREHOUSES.find(w => w.id === id);
-    if (!warehouse) {
-      return throwError(() => ({ error: 'Entrepôt introuvable.' })).pipe(delay(200));
-    }
-    return of(warehouse).pipe(delay(300));
+    return this.http.get<Warehouse>(`${this.apiUrl}/${id}/`);
+  }
+
+  create(warehouse: Partial<Warehouse>) {
+    return this.http.post<Warehouse>(`${this.apiUrl}/`, warehouse);
+  }
+
+  update(id: number, warehouse: Partial<Warehouse>) {
+    return this.http.put<Warehouse>(`${this.apiUrl}/${id}/`, warehouse);
+  }
+
+  delete(id: number) {
+    return this.http.delete<void>(`${this.apiUrl}/${id}/`);
+  }
+
+  audit(id: number) {
+    return this.http.get<AuditResponse>(`${this.apiUrl}/${id}/audit/`);
   }
 }

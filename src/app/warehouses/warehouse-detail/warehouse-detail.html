@@ -1,0 +1,159 @@
+<div class="p-6 space-y-10">
+  <a routerLink="/warehouses" class="text-xs text-gray-500 hover:text-gray-700">
+    ← Retour aux entrepôts
+  </a>
+
+  @if (warehouse(); as w) {
+    <!-- Header -->
+    <div class="flex items-end justify-between border-b border-gray-200 pb-6">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+          <span>Inventaire</span>
+          <span>•</span>
+          <span>Entrepôts</span>
+          <span>•</span>
+          <span class="text-gray-900">Détails</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <h1 class="text-3xl font-semibold text-gray-900">{{ w.name }}</h1>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button
+          (click)="askDelete()"
+          class="px-4 py-2 rounded-xl outline outline-stone-300 text-red-600 hover:bg-red-50 inline-flex justify-start items-center"
+        >
+          Supprimer
+        </button>
+        <button (click)="goToEdit()" class="px-4 py-2 rounded-xl outline outline-stone-300">
+          Modifier
+        </button>
+      </div>
+    </div>
+
+    <!-- Carte infos -->
+    <div class="rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+      <h2 class="mb-8 text-lg font-semibold text-gray-900">Informations générales</h2>
+      <div class="grid grid-cols-2 gap-8">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-gray-500">Nom</p>
+          <p class="mt-2 text-base font-medium text-gray-900">{{ w.name }}</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-gray-500">Localisation</p>
+          <p class="mt-2 text-base text-gray-700">{{ w.location }}</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-gray-500">Capacité</p>
+          <p class="mt-2 text-base font-medium text-gray-900">{{ w.capacity }} unités</p>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-gray-500">Nombre de produits</p>
+          <p class="mt-2 text-base font-medium text-gray-900">{{ totalProducts() }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Audit -->
+    <div class="rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+      <h2 class="mb-8 text-lg font-semibold text-gray-900">Audit</h2>
+
+      @if (auditError()) {
+        <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 mb-6">
+          {{ auditError() }}
+        </div>
+      }
+
+      <div class="grid grid-cols-4 gap-6">
+        <div class="rounded-lg bg-gray-50 p-4">
+          <p class="text-xs uppercase tracking-wider text-gray-500">Total produits</p>
+          <p class="mt-2 text-2xl font-bold text-gray-900">
+            {{ auditTotal() ?? totalProducts() }}
+          </p>
+        </div>
+        <div class="rounded-lg bg-green-50 p-4">
+          <p class="text-xs uppercase tracking-wider text-green-700">Disponible</p>
+          <p class="mt-2 text-2xl font-bold text-green-700">{{ availableCount() }}</p>
+        </div>
+        <div class="rounded-lg bg-amber-50 p-4">
+          <p class="text-xs uppercase tracking-wider text-amber-700">Réservé</p>
+          <p class="mt-2 text-2xl font-bold text-amber-700">{{ reservedCount() }}</p>
+        </div>
+        <div class="rounded-lg bg-red-50 p-4">
+          <p class="text-xs uppercase tracking-wider text-red-700">Périmé</p>
+          <p class="mt-2 text-2xl font-bold text-red-700">{{ expiredCount() }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Produits dans cet entrepôt -->
+    <div class="rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+      <h2 class="mb-8 text-lg font-semibold text-gray-900">Produits dans cet entrepôt</h2>
+
+      @if (warehouseProducts().length) {
+        <div class="space-y-3">
+          @for (product of warehouseProducts(); track product.id) {
+            <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+              <div>
+                <p class="text-sm font-medium text-gray-900">{{ product.name }}</p>
+                <p class="text-xs text-gray-500">Expire le {{ product.expiration_date }}</p>
+              </div>
+              <span
+                class="rounded-full px-3 py-1 text-xs font-medium"
+                [class.bg-green-100]="product.status === 'available'"
+                [class.text-green-700]="product.status === 'available'"
+                [class.bg-amber-100]="product.status === 'reserved'"
+                [class.text-amber-700]="product.status === 'reserved'"
+                [class.bg-red-100]="product.status === 'expired'"
+                [class.text-red-700]="product.status === 'expired'"
+              >
+                {{ product.status }}
+              </span>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-sm text-gray-500">Aucun produit dans cet entrepôt.</p>
+      }
+    </div>
+
+    <!-- Modale de confirmation suppression -->
+    @if (showDeleteModal()) {
+      <div class="fixed inset-0 bg-black/45 flex items-center justify-center z-50">
+        <div class="w-96 bg-white rounded-xl p-6 space-y-4">
+          <h3 class="text-lg font-semibold text-gray-900">Supprimer {{ w.name }} ?</h3>
+          <p class="text-sm text-gray-600">
+            Cette action est irréversible. Les produits liés pourraient être affectés.
+          </p>
+
+          @if (deleteError()) {
+            <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">
+              {{ deleteError() }}
+            </div>
+          }
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button
+              (click)="cancelDelete()"
+              [disabled]="deleting()"
+              class="px-4 py-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100"
+            >
+              Annuler
+            </button>
+            <button
+              (click)="confirmDelete()"
+              [disabled]="deleting()"
+              class="px-4 py-2 rounded-lg text-sm text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
+            >
+              {{ deleting() ? 'Suppression...' : 'Supprimer' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+  } @else {
+    <p class="text-sm text-gray-500">Entrepôt introuvable.</p>
+  }
+</div>

@@ -1,8 +1,9 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { AuthService } from '../../core/auth/auth.service';
+
 import { LucideLogOut,LucideLayoutDashboard,LucideWarehouse,LucidePackage } from '@lucide/angular';
+import { AuthService } from '../../core/services/auth.service';
 
 interface NavItem {
   label: string;
@@ -28,7 +29,7 @@ export class SidebarComponent {
   ];
 
   logout(): void {
-    // this.auth.logout();
-    this.router.navigate(['/login']);
+    this.auth.logout();
+    this.router.navigate(['/auth']);
   }
 }

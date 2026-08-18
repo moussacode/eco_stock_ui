@@ -1,0 +1,179 @@
+<div class="w-full px-6 pt-12 pb-6 space-y-10">
+
+  <!-- Header -->
+  <div class="flex justify-between items-end">
+    <div class="space-y-2">
+      <!-- Breadcrumb -->
+      <div class="flex items-center gap-2 text-xs font-medium text-slate-500">
+        <span>Inventaire</span>
+        <span>•</span>
+        <span>{{ isEditMode ? 'Modification produit' : 'Ajout produit' }}</span>
+      </div>
+
+      <div>
+        <h1 class="text-3xl font-semibold text-slate-900 font-poppins">
+          {{ isEditMode ? 'Modifier Produit' : 'Ajout Produit' }}
+        </h1>
+        <p class="text-sm text-slate-600 mt-1">
+          Supervisez et mettez à jour votre inventaire de produits durables.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Erreur de chargement (mode édition) -->
+  @if (loadError()) {
+    <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+      {{ loadError() }}
+    </div>
+  }
+
+  <!-- Formulaire complet — englobe les deux sections -->
+  <form [formGroup]="productForm" (ngSubmit)="submit()" class="space-y-6">
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+      <!-- Formulaire principal -->
+      <section class="lg:col-span-3 bg-white rounded-xl border border-stone-200 shadow-sm p-8 space-y-6">
+        <h2 class="text-lg font-semibold text-slate-900">Remplissez le formulaire</h2>
+
+        <!-- Nom -->
+        <div class="space-y-2">
+          <label class="text-xs font-medium text-slate-700">Nom du Produit</label>
+          <input
+            type="text"
+            formControlName="name"
+            placeholder="Ex: Riz parfumé"
+            class="w-full px-4 py-3 bg-slate-50 rounded-xl border border-stone-300 outline-none focus:ring-2 focus:ring-primary"
+          />
+          @if (productForm.get('name')?.invalid && productForm.get('name')?.touched) {
+            <p class="text-xs text-red-600">Le nom du produit est requis.</p>
+          }
+        </div>
+
+        <!-- Quantité + Date -->
+        <div class="grid md:grid-cols-2 gap-6">
+
+          <!-- Quantité -->
+          <div class="space-y-2">
+            <label class="text-xs font-medium text-slate-700">Quantité</label>
+            <div class="relative">
+              <input
+                type="number"
+                formControlName="quantity"
+                placeholder="0"
+                class="w-full px-4 py-3 bg-slate-50 rounded-xl border border-stone-300"
+              />
+              <span class="absolute right-4 top-3 text-xs text-slate-600">Unités</span>
+            </div>
+            @if (productForm.get('quantity')?.invalid && productForm.get('quantity')?.touched) {
+              <p class="text-xs text-red-600">La quantité doit être un nombre supérieur à 0.</p>
+            }
+          </div>
+
+          <!-- Expiration -->
+          <div class="space-y-2">
+            <label class="text-xs font-medium text-slate-700">Date d'expiration</label>
+            <input
+              type="date"
+              formControlName="expiration_date"
+              class="w-full px-4 py-3 bg-slate-50 rounded-xl border border-stone-300"
+            />
+            @if (productForm.get('expiration_date')?.invalid && productForm.get('expiration_date')?.touched) {
+              <p class="text-xs text-red-600">La date d'expiration est requise.</p>
+            }
+          </div>
+
+        </div>
+
+        <!-- Entrepôt -->
+        <div class="space-y-2">
+          <label class="text-xs font-medium text-slate-700">Entrepôt Principal</label>
+          <select
+            formControlName="warehouse_id"
+            class="w-full px-4 py-3 bg-slate-50 rounded-xl border border-stone-300"
+          >
+            <option value="">Sélectionner un entrepôt</option>
+            @for (warehouse of warehouses(); track warehouse.id) {
+              <option [value]="warehouse.id" class="text-sm text-slate-700">
+                {{ warehouse.name }}
+              </option>
+            }
+          </select>
+          @if (productForm.get('warehouse')?.invalid && productForm.get('warehouse')?.touched) {
+            <p class="text-xs text-red-600">Veuillez sélectionner un entrepôt.</p>
+          }
+        </div>
+
+      </section>
+
+      <!-- Statut -->
+      <section class="bg-white rounded-xl border border-stone-200 shadow-sm p-6 space-y-5">
+        <h2 class="text-xs font-bold uppercase tracking-wide text-slate-700">
+          Statut du produit
+        </h2>
+
+        <div class="space-y-3">
+
+          <!-- Disponible -->
+          <label class="flex items-center justify-between p-3 rounded-lg border border-stone-300 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <input type="radio" value="available" formControlName="status" class="accent-primary" />
+              <span class="text-sm">Disponible</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          </label>
+
+          <!-- Réservé -->
+          <label class="flex items-center justify-between p-3 rounded-lg border border-stone-300 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <input type="radio" value="reserved" formControlName="status" class="accent-primary" />
+              <span class="text-sm">Réservé</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          </label>
+
+          <!-- Périmé -->
+          <label class="flex items-center justify-between p-3 rounded-lg border border-stone-300 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <input type="radio" value="expired" formControlName="status" class="accent-primary" />
+              <span class="text-sm">Périmé</span>
+            </div>
+            <span class="w-2 h-2 rounded-full bg-red-600"></span>
+          </label>
+
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Erreur de soumission -->
+    @if (submitError()) {
+      <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+        {{ submitError() }}
+      </div>
+    }
+
+    <!-- Actions -->
+    <div class="flex justify-end gap-4">
+      <button
+        type="button"
+        routerLink="/products"
+        class="px-6 py-3 rounded-xl text-sm text-slate-700 hover:bg-slate-100"
+      >
+        Annuler
+      </button>
+
+      <button
+        type="submit"
+        [disabled]="productForm.invalid || loading()"
+        class="px-8 py-3 rounded-xl bg-primary text-white text-sm font-medium flex items-center gap-2 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span>+</span>
+        {{ loading() ? 'Enregistrement...' : (isEditMode ? 'Modifier le produit' : 'Enregistrer le produit') }}
+      </button>
+    </div>
+
+  </form>
+
+</div>
